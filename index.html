@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UoG Online Clearance System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 15px; }
+        .header { background-color: #0f4c81; color: white; padding: 15px; text-align: center; border-radius: 10px; margin-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 24px; }
+        .header p { margin: 5px 0 0 0; font-size: 13px; font-style: italic; opacity: 0.9; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; }
+        h3 { margin-top: 0; color: #333; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: #0f4c81; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .hidden { display: none; }
+        
+        .portal-toggle { display: flex; gap: 10px; margin-bottom: 15px; }
+        .portal-btn { flex: 1; padding: 10px; border: 1px solid #0f4c81; background: white; color: #0f4c81; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .portal-btn.active { background: #0f4c81; color: white; }
+
+        .office-item { background: #f8f9fa; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-left: 6px solid #ccc; flex-wrap: wrap; gap: 10px; }
+        .approved { border-left-color: #28a745; }
+        .requested { border-left-color: #ffc107; }
+        .pending { border-left-color: #dc3545; }
+        
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; text-transform: uppercase; }
+        .status-approved { background-color: #d4edda; color: #155724; }
+        .status-requested { background-color: #fff3cd; color: #856404; }
+        .status-pending { background-color: #f8d7da; color: #721c24; }
+        
+        .req-btn { padding: 6px 12px; background-color: #0f4c81; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; }
+        .req-btn:disabled { background-color: #cccccc; cursor: not-allowed; }
+        
+        .queue-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        .queue-table th { background-color: #343a40; color: white; padding: 10px; text-align: left; }
+        .queue-table td { border: 1px solid #dee2e6; padding: 10px; }
+
+        .admin-btn { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; font-size: 12px; margin-right: 5px; }
+        .btn-approve { background: #28a745; }
+        .btn-deny { background: #dc3545; }
+        
+        .screenshot-slip { background: white; border: 3px double #0f4c81; padding: 20px; border-radius: 8px; margin-top: 20px; text-align: center; color: #333; }
+        .slip-title { font-size: 20px; font-weight: bold; color: #0f4c81; margin-bottom: 5px; }
+        .slip-subtitle { font-size: 13px; font-weight: bold; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 2px solid #0f4c81; padding-bottom: 10px; }
+        .slip-info { text-align: left; margin-bottom: 15px; font-size: 14px; line-height: 1.6; background: #f9f9f9; padding: 10px; border-radius: 5px; }
+        
+        .slip-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        .slip-table th { background-color: #0f4c81; color: white; padding: 8px; font-weight: bold; }
+        .slip-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .stamp-area { margin-top: 20px; text-align: right; font-size: 11px; font-style: italic; color: #666; }
+    </style>
+</head>
+<body>
+
+<div id="mainContent">
+    <div class="header">
+        <h2>UoG Online Clearance System</h2>
+        <p>developed by "Hailu"</p>
+    </div>
+
+    <div id="loginPage" class="card">
+        <div class="portal-toggle">
+            <button id="toggleStudent" class="portal-btn active" onclick="setPortal('student')">Student Portal</button>
+            <button id="toggleAdmin" class="portal-btn" onclick="setPortal('admin')">Staff Portal (Admin)</button>
+        </div>
+
+        <div id="studentForm">
+            <h3>Student Sign In</h3>
+            <input type="text" id="studentName" placeholder="Enter Full Name">
+            <input type="text" id="studentID" placeholder="Enter Student ID (e.g., 01168/16)" maxlength="8">
+            <button onclick="loginStudent()">Log In as Student</button>
+        </div>
+
+        <div id="adminForm" class="hidden">
+            <h3>Administrative Gate</h3>
+            <label for="adminOfficeSelect"><strong>Select Department:</strong></label>
+            <select id="adminOfficeSelect">
+                <option value="">-- Choose Department --</option>
+                <option value="1">Library Department</option>
+                <option value="2">Student Cafeteria</option>
+                <option value="3">Dormitory / Proctor</option>
+                <option value="4">Student Dean Office</option>
+                <option value="5">Sport Department</option>
+                <option value="6">Faculty / Academic Dept</option>
+                <option value="7">Student Store</option>
+                <option value="8">Registrar Office</option>
+            </select>
+            <input type="password" id="officePasskey" placeholder="Enter Access Code">
+            <button onclick="loginAdmin()" style="background-color: #28a745;">Enter Panel</button>
+        </div>
+    </div>
+
+    <div id="studentDashboard" class="hidden">
+        <div class="card">
+            <h3>Student Profile</h3>
+            <p><strong>Name:</strong> <span id="lblSubName"></span></p>
+            <p><strong>ID:</strong> <span id="lblSubID"></span></p>
+        </div>
+        <h3>Clearance Progress</h3>
+        <div id="studentStatusContainer"></div>
+        
+        <button id="showSlipBtn" style="background-color: #28a745; margin-top: 15px;" class="hidden" onclick="generateScreenshotSlip()">📸 Generate Clearance Slip</button>
+        
+        <div id="screenshotArea" class="screenshot-slip hidden">
+            <div class="slip-title">UNIVERSITY OF GONDAR</div>
+            <div class="slip-subtitle">OFFICIAL ONLINE CLEARANCE SLIP</div>
+            <div class="slip-info">
+                <strong>Name:</strong> <span id="slipName"></span><br>
+                <strong>ID:</strong> <span id="slipID"></span><br>
+                <strong>Status:</strong> <span style="color: #28a745; font-weight: bold;">FULLY CLEARED</span>
+            </div>
+            <table class="slip-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Office</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="slipTableBody"></tbody>
+            </table>
+            <div class="stamp-area">
+                <p>Digitally Verified by Registrar Office</p>
+                <p>System by Hailu</p>
+            </div>
+        </div>
+        <br>
+        <button onclick="logout()" style="background:#6c757d;">Logout</button>
+    </div>
+
+    <div id="adminDashboard" class="hidden">
+        <div class="card" style="background: #e2f0d9; border: 1px solid #b5e2a3;">
+            <h3>🔒 Authenticated Session</h3>
+            <p><strong>Office:</strong> <span id="activeOfficeTitle" style="color: #245829; font-weight: bold;"></span></p>
+        </div>
+        <div class="card">
+            <h3>📥 Incoming Requests Queue</h3>
+            <table class="queue-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="adminQueueBody"></tbody>
+            </table>
+        </div>
+        <br>
+        <button onclick="logout()" style="background:#6c757d;">Logout Admin</button>
+    </div>
+</div>
+
+<script>
+    var officeKeys = { "1": "lib123", "2": "cafe456", "3": "dorm789", "4": "dean101", "5": "sport202", "6": "acad303", "7": "store404", "8": "reg505" };
+    var officeNames = { "1": "Library Department", "2": "Student Cafeteria", "3": "Dormitory / Proctor", "4": "Student Dean Office", "5": "Sport Department", "6": "Faculty / Academic Dept", "7": "Student Store", "8": "Registrar Office" };
+
+    function getGlobalData() {
+        var data = localStorage.getItem("uogClearanceDatabase");
+        if (!data) {
+            localStorage.setItem("uogClearanceDatabase", JSON.stringify({}));
+            return {};
+        }
+        return JSON.parse(data);
+    }
+
+    function saveGlobalData(db) {
+        localStorage.setItem("uogClearanceDatabase", JSON.stringify(db));
+    }
+
+    function initStudentData(studentID, studentName) {
+        var db = getGlobalData();
+        if (!db[studentID]) {
+            db[studentID] = {
+                name: studentName,
+                id: studentID,
+                statuses: { "1": "Pending", "2": "Pending", "3": "Pending", "4": "Pending", "5": "Pending", "6": "Pending", "7": "Pending", "8": "Pending" },
+                infos: { "1": "Click send request", "2": "Click send request", "3": "Click send request", "4": "Click send request", "5": "Click send request", "6": "Click send request", "7": "Click send request", "8": "Click send request" }
+            };
+            saveGlobalData(db);
+        }
+    }
+
+    function setPortal(type) {
+        if (type === 'student') {
+            document.getElementById("toggleStudent").classList.add("active");
+            document.getElementById("toggleAdmin").classList.remove("active");
+            document.getElementById("studentForm").classList.remove("hidden");
+            document.getElementById("adminForm").classList.add("hidden");
+        } else {
+            document.getElementById("toggleStudent").classList.remove("active");
+            document.getElementById("toggleAdmin").classList.add("active");
+            document.getElementById("studentForm").classList.add("hidden");
+            document.getElementById("adminForm").classList.remove("hidden");
+        }
+    }
+
+    function loginStudent() {
+        var name = document.getElementById("studentName").value.trim();
+        var id = document.getElementById("studentID").value.trim();
+        if (name === "" || id === "") { alert("Fill all fields!"); return; }
+        localStorage.setItem("sessionType", "student");
+        localStorage.setItem("studName", name);
+        localStorage.setItem("studID", id);
+        initStudentData(id, name);
+        routeSession();
+    }
+
+    function loginAdmin() {
+        var selId = document.getElementById("adminOfficeSelect").value;
+        var key = document.getElementById("officePasskey").value.trim();
+        if (!selId || key === "") { alert("Fill all fields!"); return; }
+        if (key === officeKeys[selId]) {
+            localStorage.setItem("sessionType", "admin");
+            localStorage.setItem("activeAdminOfficeId", selId);
+            routeSession();
+        } else {
+            alert("Wrong Code!");
+        }
+    }
+
+    function routeSession() {
+        var session = localStorage.getItem("sessionType");
+        if (!session) return;
+        document.getElementById("loginPage").classList.add("hidden");
+        if (session === "student") {
+            document.getElementById("studentDashboard").classList.remove("hidden");
+            document.getElementById("adminDashboard").classList.add("hidden");
+            document.getElementById("lblSubName").innerText = localStorage.getItem("studName");
+            document.getElementById("lblSubID").innerText = localStorage.getItem("studID");
+        } else if (session === "admin") {
+            document.getElementById("studentDashboard").classList.add("hidden");
+            document.getElementById("adminDashboard").classList.remove("hidden");
+            var currentOfficeId = localStorage.getItem("activeAdminOfficeId");
+            document.getElementById("activeOfficeTitle").innerText = officeNames[currentOfficeId];
+        }
+        renderData();
+    }
+
+    function sendRequest(officeId) {
+        var id = localStorage.getItem("studID");
+        var db = getGlobalData();
+        if (db[id] && db[id].statuses[officeId] === "Pending") {
+            db[id].statuses[officeId] = "Requested";
+            db[id].infos[officeId] = "Waiting for review...";
+            saveGlobalData(db);
+            renderData();
+        }
+    }
+
+    function renderData() {
+        var session = localStorage.getItem("sessionType");
+        var db = getGlobalData();
+        if (session === "student") {
+            var id = localStorage.getItem("studID");
+            var container = document.getElementById("studentStatusContainer");
+            container.innerHTML = "";
+            var allCleared = true;
+            var sData = db[id];
+            if (!sData) return;
+            for (var i = 1; i <= 8; i++) {
+                var curStatus = sData.statuses[i];
+                if (curStatus !== "Cleared") allCleared = false;
+                var btnDisabled = curStatus === "Pending" ? "" : "disabled";
+                var btnText = curStatus === "Pending" ? "Send Request" : (curStatus === "Requested" ? "Sent" : "Cleared");
+                container.innerHTML += '<div class="office-item ' + curStatus.toLowerCase() + '"><div><strong>' + officeNames[i] + '</strong></div><div><button class="req-btn" ' + btnDisabled + ' onclick="sendRequest(' + i + ')">' + btnText + '</button> <span class="status-badge status-' + curStatus.toLowerCase() + '">' + curStatus + '</span></div></div>';
+            }
+            if (allCleared) document.getElementById("showSlipBtn").classList.remove("hidden");
+        } else if (session === "admin") {
+            var currentOfficeId = localStorage.getItem("activeAdminOfficeId");
+            var qBody = document.getElementById("adminQueueBody");
+            qBody.innerHTML = "";
+            var hasReq = false;
+            for (var sID in db) {
+                if (db[sID].statuses[currentOfficeId] === "Requested") {
+                    hasReq = true;
+                    qBody.innerHTML += '<tr><td>' + db[sID].name + '</td><td>' + db[sID].id + '</td><td>Requested</td><td><button class="admin-btn btn-approve" onclick="processRequest(\'' + sID + '\',\'' + currentOfficeId + '\',\'Cleared\')">Approve</button><button class="admin-btn btn-deny" onclick="processRequest(\'' + sID + '\',\'' + currentOfficeId + '\',\'Pending\')">Deny</button></td></tr>';
+                }
+            }
+            if (!hasReq) qBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:gray;">No requests.</td></tr>';
+        }
+    }
+
+    function processRequest(sID, officeId, newStatus) {
+        var db = getGlobalData();
+        if (db[sID]) {
+            db[sID].statuses[officeId] = newStatus;
+            db[sID].infos[officeId] = newStatus === "Cleared" ? "Approved" : "Denied";
+            saveGlobalData(db);
+            renderData();
+        }
+    }
+
+    function generateScreenshotSlip() {
+        document.getElementById("slipName").innerText = localStorage.getItem("studName");
+        document.getElementById("slipID").innerText = localStorage.getItem("studID");
+        var tbody = document.getElementById("slipTableBody");
+        tbody.innerHTML = "";
+        for (var i = 1; i <= 8; i++) {
+            tbody.innerHTML += '<tr><td>' + i + '</td><td>' + officeNames[i] + '</td><td style="color:green;font-weight:bold;">APPROVED</td></tr>';
+        }
+        document.getElementById("screenshotArea").classList.remove("hidden");
+    }
+
+    function logout() {
+        localStorage.removeItem("sessionType");
+        localStorage.removeItem("activeAdminOfficeId");
+        location.reload();
+    }
+
+    window.onload = function() {
+        if (localStorage.getItem("sessionType")) { routeSession(); }
+    }
+</script>
+</body>
+</html>
